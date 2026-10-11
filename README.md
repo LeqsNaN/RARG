@@ -56,6 +56,8 @@ RARG is a Python reimplementation of the [pi-mono](https://github.com/earendil-w
 - `scripts/embed_recall.py`
 - `scripts/embedding_backends.py`
 
+`scripts/model_server.py` also depends on the runtime modules in `qr_head_discovery/` (at the repository root): it adds that directory to `sys.path` at runtime and imports `paragraph_splitter` and `qr_rerank` from it to build the embedding-ranked paragraph preview. See `qr_head_discovery/README.md`. Early releases of this repository omitted this directory; we apologize for the oversight.
+
 ### 2. Prompt files
 
 - `prompts/bcplus/`
