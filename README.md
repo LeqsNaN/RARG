@@ -12,6 +12,27 @@ Official code for the paper **"A New Role for Relevance: Guiding Corpus Interact
 </p>
 <p align="center"><sub>Accuracy/nDCG@10 versus interaction cost (average tool calls) on BrowseComp-Plus and BRIGHT. By turning relevance into an execution prior over rg exploration, RARG advances the accuracy--efficiency frontier over retrieval-based and direct-interaction agents.</sub></p>
 
+## News
+
+- **[2026-12]** **RARG++ ranks #1 on the [CMASS leaderboard](https://cmass.tech/leaderboard/)** on the BrowseComp-Plus (BCP) subset — **91.3% accuracy** over the full CMASS corpus of **~553M documents** (ClimbMix), 6.3 points above the next entry (85.0%) at **20.7 tool calls** per question on average (P@all 14.7, R@all 17.9, H.G. 81.6). The BCP subset contains 80 questions / 11,450 qrels, scored with the leaderboard's frozen qrels.
+
+### CMASS / BCP run settings
+
+The recipe is essentially the one in this repo, with two changes: the backbone is upgraded to `gpt-6.1-sol` at `high` reasoning, and the post-compaction retention window is narrowed to 20 tool calls.
+
+| Component | Setting |
+| --- | --- |
+| Agent model | `gpt-6.1-sol` |
+| Thinking / reasoning | Script default is `max`; the BCP-80 run actually executed at **`high`** (the saved run config `cmass_bcp80_gpt61sol_high` is authoritative) |
+| Generation & turns | `max_output_tokens=128000`; up to **101** turns, with the agent required to answer from turn **100** onward |
+| Context compaction | Keep the **most recent 20 tool calls**; trigger threshold **230,000 tokens** |
+| Dense recall | `Qwen3-Embedding-4B` served by **vLLM**; top **10,000** documents retrieved per query, and all 10,000 are materialized as real files for `rg` |
+
+**Corpus embeddings.** We have already encoded the CMASS corpus, so you can skip embedding the 553M documents yourself. The pre-built FAISS index (IVFPQ, Qwen3-Embedding-4B) is released at [`lossisnotanumber/climbmix-400b-qwen3-embedding-4b-faiss-ivfpq`](https://huggingface.co/datasets/lossisnotanumber/climbmix-400b-qwen3-embedding-4b-faiss-ivfpq).
+
+> [!IMPORTANT]
+> **Tune the compaction window to your backbone.** The 20-tool-call window is a deliberate choice, not a cosmetic default. Our original GPT-5.4 experiments retained the most recent **50** tool calls, and every setting in this repo was tuned around that larger budget. **If you are not reproducing the GPT-5.4 results, keep fewer tool calls — e.g. 20 — instead of 50.** With a stronger backbone such as `gpt-6.1-sol`, a 50-call window tends to retain so much per-turn tool output that the context is never really compressed: the summary stops summarizing, the agent keeps paying for raw observations, and both cost and accuracy suffer. Narrowing the window forces genuine compaction.
+
 ## About the paper
 
 **Motivation.** Search agents use relevance in two ways, and both fall short. Top-$k$ retrieval agents rank the corpus and feed the model a fixed set of documents or snippets — this tells the agent *which* documents may matter, but not where the decisive evidence lies, and a single ranked view cannot localize, connect, or verify clues across documents. Direct Corpus Interaction (DCI) instead lets the agent explore raw documents with terminal tools like `grep`, which is far more fine-grained — but it scans blindly, treating every location as equally promising, so useful clues surface late and the agent burns many turns before converging. Our key observation: **relevance should guide the interaction itself, not merely select its inputs.**
@@ -29,7 +50,7 @@ Official code for the paper **"A New Role for Relevance: Guiding Corpus Interact
 
 Together, the three levels decide where interaction begins, which documents `rg` visits first, and which local matches reach the model — helping the agent reach evidence earlier and converge with fewer wasted steps, while keeping DCI's fine-grained interaction.
 
-**Results.** On BrowseComp-Plus (100 queries), RARG++ reaches 84% accuracy vs. 78% for RISE/DCI (GPT-5.4-mini) with far fewer tool calls; on 4 subsets used by DCI in BRIGHT, RARG+ achieves 53.36 avg nDCG@10, surpassing DCI, RISE, and NeMo.
+**Results.** On BrowseComp-Plus (100 queries), RARG++ reaches 84% accuracy vs. 78% for RISE/DCI (GPT-5.4-mini) with far fewer tool calls; on 4 subsets used by DCI in BRIGHT, RARG+ achieves 53.36 avg nDCG@10, surpassing DCI, RISE, and NeMo. At the full corpus scale, RARG++ reaches **91.3%** accuracy on the CMASS BCP subset over ~553M documents — currently **#1** on the [CMASS leaderboard](https://cmass.tech/leaderboard/) (see [News](#news) for the exact run settings).
 
 <p align="center">
 <img src="res.png" alt="BC+ 100 queries results" width="600">
