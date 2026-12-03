@@ -24,11 +24,11 @@ Only the backbone and the compaction window differ from the settings used elsewh
 | --- | --- |
 | Agent model | `gpt-6.1-sol` |
 | Thinking / reasoning | `high` |
-| Context compaction | Keep the most recent **20** tool calls (instead of 50) |
+| Context compaction | Keep the most recent **20** tool calls (vs. 50 for GPT-5.4; this count is a hyperparameter — see the note below) |
 | Corpus embeddings | Pre-encoded with `Qwen3-Embedding-4B`; FAISS IVFPQ index over the full corpus: [`lossisnotanumber/climbmix-400b-qwen3-embedding-4b-faiss-ivfpq`](https://huggingface.co/datasets/lossisnotanumber/climbmix-400b-qwen3-embedding-4b-faiss-ivfpq) |
 
 > [!IMPORTANT]
-> **Tune the compaction window to your backbone.** The 20-tool-call window is a deliberate choice, not a cosmetic default. Our original GPT-5.4 experiments retained the most recent **50** tool calls, and every setting in this repo was tuned around that larger budget. **If you are not reproducing the GPT-5.4 results, keep fewer tool calls — e.g. 20 — instead of 50.** With a stronger backbone such as `gpt-6.1-sol`, a 50-call window tends to retain so much per-turn tool output that the context is never really compressed: the summary stops summarizing, the agent keeps paying for raw observations, and both cost and accuracy suffer. Narrowing the window forces genuine compaction.
+> **The number of retained tool calls is a hyperparameter, and the signal for tuning it is the token count *after* compaction.** 50 is what we used with GPT-5.4 — it is not a universal default. Compaction fires at the token threshold, but whether it does anything useful depends on how many tokens survive it, and the per-call output length differs across backbones, so a fixed *count* of retained calls does not correspond to a fixed *budget* of tokens. With `gpt-6.1-sol`, retaining 50 tool calls still left the post-compaction context close to the compaction threshold: almost nothing was released, compaction degenerated into a pass-through of raw tool output, and the agent kept paying for it in cost and latency. **So if you are not reproducing our GPT-5.4 setting, check the token count after compaction and lower this value whenever it stays near the threshold — we recommend 20.** With 20, the post-compaction context has real headroom, the summary actually summarizes, and accuracy did not suffer in our runs.
 
 ## About the paper
 
