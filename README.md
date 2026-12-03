@@ -8,7 +8,7 @@ Official code for the paper **"A New Role for Relevance: Guiding Corpus Interact
 </p>
 
 <p align="center">
-<img src="cost.png" alt="Accuracy/nDCG@10 versus interaction cost">
+<img src="cost1.png" alt="Accuracy/nDCG@10 versus interaction cost">
 </p>
 <p align="center"><sub>Accuracy/nDCG@10 versus interaction cost (average tool calls) on BrowseComp-Plus and BRIGHT. By turning relevance into an execution prior over rg exploration, RARG advances the accuracy--efficiency frontier over retrieval-based and direct-interaction agents.</sub></p>
 
@@ -50,12 +50,12 @@ Together, the three levels decide where interaction begins, which documents `rg`
 **Results.** On BrowseComp-Plus (100 queries), RARG++ reaches 84% accuracy vs. 78% for RISE/DCI (GPT-5.4-mini) with far fewer tool calls; on 4 subsets used by DCI in BRIGHT, RARG+ achieves 53.36 avg nDCG@10, surpassing DCI, RISE, and NeMo. At the full corpus scale, RARG++ reaches **91.3%** accuracy on the CMASS BCP subset over ~553M documents — currently **#1** on the [CMASS leaderboard](https://cmass.tech/leaderboard/) (see [News](#news) for the exact run settings).
 
 <p align="center">
-<img src="res.png" alt="BC+ 100 queries results" width="600">
+<img src="res1.png" alt="BC+ 100 queries results" width="600">
 </p>
 <p align="center"><sub>BC+ results (BrowseComp-Plus, 100 queries)</sub></p>
 
 <p align="center">
-<img src="bright_res.png" alt="BRIGHT results" width="600">
+<img src="bright_res1.png" alt="BRIGHT results" width="600">
 </p>
 <p align="center"><sub>BRIGHT results (nDCG@10)</sub></p>
 
