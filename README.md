@@ -18,17 +18,14 @@ Official code for the paper **"A New Role for Relevance: Guiding Corpus Interact
 
 ### CMASS / BCP run settings
 
-The recipe is essentially the one in this repo, with two changes: the backbone is upgraded to `gpt-6.1-sol` at `high` reasoning, and the post-compaction retention window is narrowed to 20 tool calls.
+Only the backbone and the compaction window differ from the settings used elsewhere in this repo:
 
 | Component | Setting |
 | --- | --- |
 | Agent model | `gpt-6.1-sol` |
-| Thinking / reasoning | Script default is `max`; the BCP-80 run actually executed at **`high`** (the saved run config `cmass_bcp80_gpt61sol_high` is authoritative) |
-| Generation & turns | `max_output_tokens=128000`; up to **101** turns, with the agent required to answer from turn **100** onward |
-| Context compaction | Keep the **most recent 20 tool calls**; trigger threshold **230,000 tokens** |
-| Dense recall | `Qwen3-Embedding-4B` served by **vLLM**; top **10,000** documents retrieved per query, and all 10,000 are materialized as real files for `rg` |
-
-**Corpus embeddings.** We have already encoded the CMASS corpus, so you can skip embedding the 553M documents yourself. The pre-built FAISS index (IVFPQ, Qwen3-Embedding-4B) is released at [`lossisnotanumber/climbmix-400b-qwen3-embedding-4b-faiss-ivfpq`](https://huggingface.co/datasets/lossisnotanumber/climbmix-400b-qwen3-embedding-4b-faiss-ivfpq).
+| Thinking / reasoning | `high` |
+| Context compaction | Keep the most recent **20** tool calls (instead of 50) |
+| Corpus embeddings | Pre-encoded with `Qwen3-Embedding-4B`; FAISS IVFPQ index over the full corpus: [`lossisnotanumber/climbmix-400b-qwen3-embedding-4b-faiss-ivfpq`](https://huggingface.co/datasets/lossisnotanumber/climbmix-400b-qwen3-embedding-4b-faiss-ivfpq) |
 
 > [!IMPORTANT]
 > **Tune the compaction window to your backbone.** The 20-tool-call window is a deliberate choice, not a cosmetic default. Our original GPT-5.4 experiments retained the most recent **50** tool calls, and every setting in this repo was tuned around that larger budget. **If you are not reproducing the GPT-5.4 results, keep fewer tool calls — e.g. 20 — instead of 50.** With a stronger backbone such as `gpt-6.1-sol`, a 50-call window tends to retain so much per-turn tool output that the context is never really compressed: the summary stops summarizing, the agent keeps paying for raw observations, and both cost and accuracy suffer. Narrowing the window forces genuine compaction.
